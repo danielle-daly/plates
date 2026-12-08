@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Plates</title>
 <meta name="theme-color" content="#3d1f4d">
 <link rel="manifest" href="manifest.json">
@@ -39,6 +39,36 @@ h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 .bar.pro i b{background:var(--acc)}
 .bar em{font-style:normal;white-space:nowrap;opacity:.9}
 .pad{padding:14px max(4vw,16px)}
+.jump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.jump button{min-height:48px;border:0;border-radius:12px;background:rgb(255 255 255/.12);color:var(--on);font-weight:600;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.jump small{font-weight:500;opacity:.8;font-size:12px}
+.fold{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.fold:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.fold small{font-size:14px;color:var(--mute);font-weight:500}
+.chev{font-size:14px;color:var(--mute);width:12px}
+.ch .plus{font-size:24px;color:var(--ink);margin-left:2px}
+.card.folded{padding-block:4px}
+.card{scroll-margin-top:12px}
+.grp{font-size:13px;color:var(--mute);margin:12px 0 2px;font-weight:600}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line)}
+.frow .fi{border-bottom:0}
+.fi .lq{display:block;color:var(--mute);font-size:12px;white-space:normal}
+.star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer}
+.star.on{color:#f2a600}
+.entb{all:unset;cursor:pointer;display:block;min-width:0}
+.entb:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.proj{font-size:30px;font-weight:800;margin:6px 0 0;line-height:1.1}
+.remind{border-color:var(--acc)}
+.restset{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;font-size:13px}
+.restset label{display:flex;align-items:center;gap:6px;color:var(--on);font-size:14px}
+.restset select{width:auto;min-height:40px;margin:0;background:rgb(255 255 255/.12);color:var(--on);border-color:rgb(255 255 255/.25)}
+.restset select option{color:#141414}
+.restset span{opacity:.75}
+.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:8px;background:var(--plum);color:var(--on);padding:8px 10px 8px 16px;border-radius:99px;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:calc(100vw - 16px)}
+.rest[hidden]{display:none}
+.rest b{font-size:22px;font-variant-numeric:tabular-nums;min-width:58px}
+.rest button{min-height:40px;min-width:44px;border:0;border-radius:99px;background:rgb(255 255 255/.15);color:var(--on);font-weight:700;cursor:pointer}
+.rest.go{background:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 12px}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .ch h2{font-size:19px;font-weight:700}
@@ -70,9 +100,11 @@ label input,label select{margin-top:4px;color:var(--ink)}
 .tabs button{min-height:60px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button::before{content:"";width:22px;height:4px;border-radius:4px;background:transparent}
 .tabs button.on{color:var(--ink)}.tabs button.on::before{background:var(--acc)}
-.sheet{position:fixed;inset:0;background:rgb(20 10 25/.45);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;background:rgb(20 10 25/.45);z-index:9;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
-.panel{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet.kb{align-items:flex-start}
+.sheet.kb .panel{border-radius:0 0 22px 22px;max-height:min(calc(100% - 8px),56vh);padding-top:max(14px,env(safe-area-inset-top))}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 16px);overscroll-behavior:contain;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .ph h3{font-size:20px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:10px}
@@ -113,6 +145,7 @@ pre{max-height:240px;overflow:auto;background:var(--soft);border-radius:12px;pad
 </nav>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="rest" class="rest" hidden role="timer" aria-live="off"><span id="rest-l">Rest</span><b id="rest-t">1:30</b><button data-act="rest" data-n="-15" aria-label="15 seconds less">−15</button><button data-act="rest" data-n="15" aria-label="15 seconds more">+15</button><button data-act="reststop" aria-label="Stop timer">Stop</button></div>
 
 <script>
 {
@@ -128,6 +161,8 @@ const nice=s=>parse(s).toLocaleDateString('en-IE',{weekday:'short',day:'numeric'
 const r0=n=>Math.round(Number(n)||0),r1=n=>Math.round((Number(n)||0)*10)/10;
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
 const SLOTS=['Breakfast','Lunch','Dinner','Snacks'];
+let folded=new Set();try{folded=new Set(JSON.parse(localStorage.getItem('plates-folded')||'[]'))}catch(e){}
+const saveFolded=()=>{try{localStorage.setItem('plates-folded',JSON.stringify([...folded]))}catch(e){}};
 const LIB=[
  ['Machines: chest & shoulders',['Chest Press','Pectoral (Pec Fly)','Shoulder Press','Delts Machine']],
  ['Machines: back',['Lat Machine','Vertical Traction','Low Row','Pulldown','Pulley','Reverse Fly','Lower Back']],
@@ -180,12 +215,16 @@ function vToday(){
   const d=S.days[S.date]||{},es=d.entries||[],t=tot(es),st=S.settings,left=r0(st.kcal-t.kcal);
   return `<section class="top ${left<0?'over':''}">${dnav()}
   <div class="gauge"><div><span class="big">${Math.abs(left)}</span><span>${left>=0?'kcal left':'kcal over'}</span></div><div class="sub">${r0(t.kcal)} eaten of ${r0(st.kcal)}</div></div>
-  ${bar('Protein',t.p,st.p,'pro')}${bar('Fat',t.f,st.f)}${bar('Carbs',t.c,st.c)}</section>
+  ${bar('Protein',t.p,st.p,'pro')}${bar('Fat',t.f,st.f)}${bar('Carbs',t.c,st.c)}
+  <nav class="jump" aria-label="Jump to meal">${SLOTS.map(sl=>{const k=r0(tot(es.filter(e=>e.slot===sl)).kcal);return `<button data-act="jump" data-slot="${sl}">${sl}<small>${k?k+' kcal':'–'}</small></button>`}).join('')}</nav></section>
   <div class="pad">
+  ${(()=>{const lb=S.settings.lastBackup,has=Object.keys(S.days).length>1,snz=(()=>{try{return localStorage.getItem('plates-snooze')||''}catch(e){return''}})();
+    if(!has||(lb&&lb>=shift(today(),-7))||snz>=today())return'';const n=lb?Math.round((parse(today())-parse(lb))/864e5):null;
+    return `<section class="card remind"><b>${n?`It's been ${n} days since your last backup.`:`You haven't backed up your log yet.`}</b><p class="note">Your log lives only on this phone. A backup file keeps it safe if anything happens to the app.</p><div class="acts"><button class="btn pri" data-act="backup">Save backup now</button><button class="btn ghost" data-act="snooze">Remind me later</button></div></section>`})()}
   <section class="card"><div class="wrow"><label for="wt" style="flex:1">Weight this morning</label><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="kg" value="${d.weight??''}"><span class="m">kg</span></div></section>
-  ${SLOTS.map(sl=>{const xs=es.filter(e=>e.slot===sl),s=tot(xs);return `<section class="card"><div class="ch"><h2>${sl}</h2><span class="m">${r0(s.kcal)} kcal · ${r0(s.p)}g protein</span></div>
-  ${xs.map(e=>`<div class="ent"><div><b>${esc(e.name)}</b><small>${e.qty!=null&&e.qty!==''?esc(r1(e.qty)+' '+(e.unit||''))+' · ':''}${r0(e.p)}g P · ${r0(e.f)}g F · ${r0(e.c)}g C</small></div><span class="k">${r0(e.kcal)}</span><button class="x" data-act="rment" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
-  <div class="acts"><button class="btn" data-act="add" data-slot="${sl}">+ Add</button>${xs.length?`<button class="btn ghost" data-act="savemeal" data-slot="${sl}">Save as meal</button>`:''}</div></section>`}).join('')}
+  ${SLOTS.map(sl=>{const xs=es.filter(e=>e.slot===sl),s=tot(xs),c=folded.has(sl);return `<section class="card${c?' folded':''}" id="slot-${sl}"><div class="ch"><h2><button class="fold" data-act="fold" data-slot="${sl}" aria-expanded="${!c}"><span class="chev" aria-hidden="true">${c?'▸':'▾'}</span>${sl}${c&&xs.length?` <small>(${xs.length})</small>`:''}</button></h2><span class="m">${r0(s.kcal)} kcal · ${r0(s.p)}g P</span><button class="x plus" data-act="add" data-slot="${sl}" aria-label="Add to ${sl}">+</button></div>
+  ${c?'':xs.map(e=>`<div class="ent"><button class="entb" data-act="edent" data-id="${esc(e.id)}" aria-label="Edit ${esc(e.name)}"><b>${esc(e.name)}</b><small>${e.qty!=null&&e.qty!==''?esc(r1(e.qty)+' '+(e.unit||''))+' · ':''}${r0(e.p)}g P · ${r0(e.f)}g F · ${r0(e.c)}g C</small></button><span class="k">${r0(e.kcal)}</span><button class="x" data-act="rment" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('')}
+  ${c?'':`<div class="acts"><button class="btn" data-act="add" data-slot="${sl}">+ Add</button>${xs.length?`<button class="btn ghost" data-act="savemeal" data-slot="${sl}">Save as meal</button>`:''}</div>`}</section>`}).join('')}
   ${statusLine()}</div>`;
 }
 
@@ -193,7 +232,9 @@ function lastOf(name){const n=norm(name);const ds=Object.keys(S.workouts).filter
 function sumLift(it){if(it.kind==='cardio')return (it.mins!=null?it.mins+' min':'')+(it.detail?' · '+it.detail:'');const s=(it.sets||[]).filter(x=>x.reps!=null||x.kg!=null);if(!s.length)return'no sets logged';const reps=[...new Set(s.map(x=>x.reps??'?'))].join('/');const kg=s.map(x=>x.kg).filter(x=>x!=null);const lo=Math.min(...kg),hi=Math.max(...kg);return `${s.length} × ${reps}${kg.length?' @ '+(lo===hi?lo:lo+'–'+hi)+'kg':''}`}
 function vGym(){
   const w=S.workouts[S.date]||{},its=w.items||[];
-  return `<section class="top">${dnav()}<h1>Gym log</h1><div class="acts"><button class="chip" data-act="tpl" data-t="A">+ Workout A</button><button class="chip" data-act="tpl" data-t="B">+ Workout B</button></div></section>
+  const rl=num(S.settings.rest)||90;
+  return `<section class="top">${dnav()}<h1>Gym log</h1><div class="acts"><button class="chip" data-act="tpl" data-t="A">+ Workout A</button><button class="chip" data-act="tpl" data-t="B">+ Workout B</button></div>
+  <div class="restset"><button class="chip" data-act="reststart">Start rest timer</button><label>Rest<select id="restlen">${[45,60,90,120,150,180].map(v=>`<option value="${v}"${v===rl?' selected':''}>${v<60?v+'s':fmt(v)}</option>`).join('')}</select></label><span>starts by itself when you enter reps</span></div></section>
   <div class="pad">
   ${its.length?'':`<p class="note">Nothing logged for this day yet. Add a template above or a single exercise below.</p>`}
   ${its.map((it,i)=>{const last=lastOf(it.name);const lt=last?`<p class="note">Last time, ${esc(nice(last.date))}: ${esc(sumLift(last.it))}</p>`:'';
@@ -205,7 +246,7 @@ function vGym(){
   <div class="tgt"><span>Target</span><input data-g="tsets" data-i="${i}" type="number" inputmode="numeric" min="1" max="10" value="${tg.sets}" aria-label="Target sets"><span>sets ×</span><input data-g="treps" data-i="${i}" type="number" inputmode="numeric" min="1" max="50" value="${tg.reps}" aria-label="Target reps"><span>reps</span><b class="prog">${done}/${tg.sets} done</b></div>${lt}
   ${hit?`<p class="nudge">You hit ${tg.sets} × ${tg.reps} last time. Try the next weight up today.</p>`:''}
   ${(it.sets||[]).map((s,j)=>`<div class="set${s.reps!=null&&s.reps>=tg.reps?' ok':''}"><span>Set ${j+1}</span><label><input data-g="kg" data-i="${i}" data-j="${j}" type="number" inputmode="decimal" step="0.5" value="${s.kg??''}" aria-label="Set ${j+1} kg">kg</label><label><input data-g="reps" data-i="${i}" data-j="${j}" type="number" inputmode="numeric" placeholder="${tg.reps}" value="${s.reps??''}" aria-label="Set ${j+1} reps">reps</label><button class="x" data-act="rmset" data-i="${i}" data-j="${j}" aria-label="Remove set">×</button></div>`).join('')}
-  <div class="acts"><button class="btn ghost" data-act="addset" data-i="${i}">+ Set</button></div></section>`}).join('')}
+  <div class="acts"><button class="btn ghost" data-act="addset" data-i="${i}">+ Set</button>${last?`<button class="btn ghost" data-act="hist" data-name="${esc(it.name)}">History</button>`:''}</div></section>`}).join('')}
   <section class="card"><h2 style="font-size:19px">Add exercise</h2>
   <label style="margin-top:10px">Exercise<select id="exs">${LIB.map(g=>`<optgroup label="${g[0]}">${g[1].map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}${(S.settings.custom||[]).length?`<optgroup label="Your own">${S.settings.custom.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`:''}<option value="">Other (type a name)…</option></select></label>
   <div class="grid" id="exother" style="margin-top:10px;display:none"><label>Name<input id="exn" placeholder="e.g. Hack Squat"></label><label>Type<select id="exk"><option value="lift">Weights</option><option value="cardio">Cardio / class</option></select></label></div>
@@ -232,6 +273,17 @@ function vFoods(){
   ${statusLine()}</div>`;
 }
 
+function projection(){const st=S.settings,g=num(st.goal),from=shift(today(),-56);
+  const pts=Object.values(S.days).filter(d=>d&&d.date>=from&&num(d.weight)!=null).map(d=>[parse(d.date)/864e5,num(d.weight)]);
+  if(pts.length<2||pts[pts.length-1][0]-Math.min(...pts.map(p=>p[0]))<7&&Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0]))<7)return{msg:'Weigh in once a week. After two weigh-ins at least a week apart, your projected goal date appears here.'};
+  const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n,sxx=pts.reduce((a,p)=>a+(p[0]-mx)**2,0);
+  const slope=sxx?pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/sxx:0,now=parse(today())/864e5,fit=my+slope*(now-mx),wk=slope*7;
+  const rate=`${wk<0?'losing':'gaining'} ${r1(Math.abs(wk))}kg a week over the last ${Math.round((Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))/7)} weeks`;
+  if(g==null)return{msg:`You're ${rate}. Set a goal weight on the Data tab to see a projected date.`,wk};
+  if(fit<=g)return{big:'Goal reached',msg:`Your trend weight is ${r1(fit)}kg, at or below your ${r1(g)}kg goal.`,wk};
+  if(wk>-0.05)return{msg:`Your weight is about steady (${rate}). Keep logging and a date will appear once the trend heads down.`,wk};
+  const days=Math.round((fit-g)/-slope),d=new Date();d.setDate(d.getDate()+days);
+  return{big:d.toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'}),msg:`At your current rate (${rate}), you'd reach ${r1(g)}kg around then. Trend weight now ${r1(fit)}kg.`,wk}}
 function vProgress(){
   const ds=Object.values(S.days).filter(d=>d&&d.date&&num(d.weight)!=null).sort((a,b)=>a.date<b.date?-1:1);
   const st=S.settings,cur=ds.length?num(ds[ds.length-1].weight):null;
@@ -241,6 +293,7 @@ function vProgress(){
   return `<section class="top"><h1>Progress</h1><p class="sub">${num(st.goal)!=null&&num(st.start)!=null?`Goal ${r1(st.goal)}kg · started at ${r1(st.start)}kg`:'Set your start and goal weight on the Data tab.'}</p>
   <div class="stats"><div><b>${cur!=null?r1(cur):'–'}</b><span>kg now</span></div><div><b>${cur!=null&&num(st.start)!=null?r1(st.start-cur):'–'}</b><span>kg lost</span></div><div><b>${cur!=null&&num(st.goal)!=null?r1(Math.max(0,cur-st.goal)):'–'}</b><span>kg to go</span></div></div></section>
   <div class="pad">
+  ${(()=>{const pr=projection();return `<section class="card"><div class="ch"><h2>Projected goal date</h2></div>${pr.big?`<p class="proj">${esc(pr.big)}</p>`:''}<p class="note">${esc(pr.msg)}</p></section>`})()}
   <section class="card"><div class="ch"><h2>Weight</h2><span class="m">${ds.length} weigh-ins</span></div>${ds.length>1?`<div class="fig"><svg id="wchart" role="img" aria-label="Weight over time"></svg></div>`:`<p class="note">Log your weight on the Today tab once a week to see the line.</p>`}</section>
   <section class="card"><div class="ch"><h2>Last 7 days</h2><span class="m">${an?`avg ${r0(ak/an)} kcal · ${r0(ap/an)}g protein`:'no food logged'}</span></div>
   <div class="scroll"><table><thead><tr><th>Day</th><th>kcal</th><th>Protein g</th><th>kg</th><th>Gym</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>
@@ -272,7 +325,8 @@ function vData(){const st=S.settings;
   <div class="acts"><button class="btn" data-act="copyx">Copy JSON</button><button class="btn" data-act="dlx">Save as file</button></div><pre id="xout"></pre></section>
   <section class="card"><h2 style="font-size:19px">Back up and restore</h2><p class="note">Everything lives on this phone. Save a backup file once a week (it goes to Downloads) so you never lose your log.</p>
   <div class="acts"><button class="btn pri" data-act="backup">Save backup file</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink)">Restore from file<input id="rf" type="file" accept=".txt,.json,text/plain,application/json" style="display:none"></label></div></section>
-  <section class="card"><h2 style="font-size:19px">Import foods</h2><p class="note">Pick the lidl-foods.json file from the receipts script, or paste a list of foods. Foods you already have are skipped.</p>
+  <section class="card"><h2 style="font-size:19px">Share and import foods</h2><p class="note">Save or share your whole food list as a file someone else can import. To add foods, pick a file (like lidl-foods.json) or paste a list below. Foods you already have are skipped.</p>
+  <div class="acts"><button class="btn" data-act="expfoods">Save foods file</button><button class="btn" data-act="sharefoods" ${navigator.canShare?'':'hidden'}>Share foods</button></div>
   <div class="acts"><label class="btn pri" style="display:inline-flex;align-items:center">Import foods from file<input id="ff_in" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>
   <textarea id="imp" rows="5" placeholder='[{"name":"…","basis":"100g","kcal":0,"p":0,"f":0,"c":0,"serving":100}]' style="margin-top:8px"></textarea>
   <div class="acts"><button class="btn" data-act="import">Import</button></div></section>
@@ -298,11 +352,31 @@ function render(){
 
 /* sheets */
 const sh=$('#sheet');
-function closeSheet(){S.sheet=null;sh.hidden=true;sh.innerHTML=''}
-function openSheet(html){sh.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}</div>`;sh.hidden=false;const f=sh.querySelector('input,select,textarea');if(f&&!('ontouchstart' in window))f.focus()}
+/* rest timer */
+let restEnd=0,restIv=null,actx=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function startRest(sec){sec=sec||num(S.settings.rest)||90;restEnd=Date.now()+sec*1000;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  $('#rest').hidden=false;$('#rest').classList.remove('go');clearInterval(restIv);restIv=setInterval(tickRest,250);tickRest()}
+function tickRest(){const left=Math.ceil((restEnd-Date.now())/1000);
+  if(left>0){$('#rest-l').textContent='Rest';$('#rest-t').textContent=fmt(left);return}
+  clearInterval(restIv);restIv=null;$('#rest-l').textContent='Next set!';$('#rest-t').textContent='0:00';$('#rest').classList.add('go');
+  try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+  try{if(actx){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.65)}}catch(e){}
+  setTimeout(()=>{if(!restIv)$('#rest').hidden=true},6000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restIv)tickRest()});
+/* keep the sheet inside the part of the screen the keyboard leaves visible */
+const vv=window.visualViewport;
+function fitSheet(){if(!vv||sh.hidden)return;sh.style.top=vv.offsetTop+'px';sh.style.height=vv.height+'px';const a=document.activeElement;if(a&&sh.contains(a))a.scrollIntoView({block:'nearest'})}
+if(vv){vv.addEventListener('resize',fitSheet);vv.addEventListener('scroll',fitSheet)}
+/* while typing, move the panel to the top of the screen so the keyboard can't cover it */
+const typing=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=file]),textarea,select');
+sh.addEventListener('focusin',e=>{if(typing(e.target)){sh.classList.add('kb');setTimeout(()=>e.target.scrollIntoView({block:'nearest'}),50)}});
+sh.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement)||!sh.contains(document.activeElement))sh.classList.remove('kb')},150));
+function closeSheet(){S.sheet=null;sh.hidden=true;sh.innerHTML='';sh.classList.remove('kb')}
+function openSheet(html){sh.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}</div>`;sh.hidden=false;fitSheet();const f=sh.querySelector('input,select,textarea');if(f&&!('ontouchstart' in window))f.focus()}
 const head=t=>`<div class="ph"><h3>${t}</h3><button class="x" data-act="close" aria-label="Close">×</button></div>`;
 function sheetAdd(){const s=S.sheet;let body='';
-  if(s.tab==='foods'){if(s.pick&&S.foods[s.pick]){const f=S.foods[s.pick],q=f.serving||(f.basis==='item'?1:100);
+  if(s.tab==='foods'){if(s.pick&&S.foods[s.pick]){const f=S.foods[s.pick],lr=recentFoods().get(s.pick),q=(lr&&num(lr.qty))||f.serving||(f.basis==='item'?1:100);
     body=`<p><b>${esc(f.name)}</b><br><span class="m">${esc(basisTxt(f))}: ${r0(f.kcal)} kcal · ${r1(f.p)}g protein</span></p><label>Amount (${esc(unitOf(f))})<input id="qv" type="number" inputmode="decimal" step="any" value="${q}"></label><div id="qprev" class="prev"></div><div class="acts"><button class="btn ghost" data-act="unpick">Back</button><button class="btn pri" data-act="addfood">Add to ${esc(s.slot)}</button></div>`}
     else body=`<input id="fq" type="search" placeholder="Search your foods" value="${esc(s.q||'')}" aria-label="Search foods"><div id="flist"></div>`}
   else if(s.tab==='meals'){const ms=Object.entries(S.meals);body=ms.length?ms.map(([id,m])=>{const t=tot(m.items||[]);return `<button class="fi" data-act="addmeal" data-id="${esc(id)}"><b>${esc(m.name)}</b><small>${r0(t.kcal)} kcal · ${r0(t.p)}g P</small></button>`}).join(''):'<p class="note">No saved meals yet.</p>'}
@@ -310,9 +384,38 @@ function sheetAdd(){const s=S.sheet;let body='';
   openSheet(head('Add to '+esc(s.slot))+`<div class="seg"><button data-act="atab" data-t="foods" class="${s.tab==='foods'?'on':''}">Foods</button><button data-act="atab" data-t="meals" class="${s.tab==='meals'?'on':''}">Meals</button><button data-act="atab" data-t="quick" class="${s.tab==='quick'?'on':''}">Quick add</button></div>`+body);
   if($('#flist'))flist();if($('#qprev'))qprev();
 }
-function flist(){const q=(S.sheet.q||'').toLowerCase().trim();const fs=Object.entries(S.foods).filter(([,f])=>!f.todo&&num(f.kcal)!=null).filter(([,f])=>!q||String(f.name).toLowerCase().includes(q)).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
-  $('#flist').innerHTML=fs.map(([id,f])=>`<button class="fi" data-act="pick" data-id="${esc(id)}"><span>${esc(f.name)}</span><small>${r0(f.kcal)} kcal ${esc(basisTxt(f))}</small></button>`).join('')||`<p class="note">No match. Use Quick add, or add it on the Foods tab.</p>`}
+function recentFoods(){const m=new Map();Object.keys(S.days).sort().reverse().forEach(dk=>{(S.days[dk].entries||[]).slice().reverse().forEach(e=>{if(e.foodId&&S.foods[e.foodId]&&!m.has(e.foodId))m.set(e.foodId,{qty:e.qty,date:dk})})});return m}
+const byName=(a,b)=>String(a[1].name).localeCompare(String(b[1].name));
+function flist(){const q=(S.sheet.q||'').toLowerCase().trim(),fav=new Set(S.settings.favs||[]),rec=recentFoods();
+  const ok=Object.entries(S.foods).filter(([,f])=>!f.todo&&num(f.kcal)!=null);
+  const row=([id,f])=>{const r=rec.get(id),on=fav.has(id);return `<div class="frow"><button class="fi" data-act="pick" data-id="${esc(id)}"><span>${esc(f.name)}${r&&r.qty!=null?`<small class="lq">last time ${esc(r1(r.qty)+' '+unitOf(f))}</small>`:''}</span><small>${r0(f.kcal)} kcal ${esc(basisTxt(f))}</small></button><button class="star${on?' on':''}" data-act="fav" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} favourites">${on?'★':'☆'}</button></div>`};
+  let html='';
+  if(!q){const fv=ok.filter(([id])=>fav.has(id)).sort(byName),rc=[...rec.keys()].filter(id=>!fav.has(id)&&S.foods[id]&&!S.foods[id].todo).slice(0,12).map(id=>[id,S.foods[id]]);
+    if(fv.length)html+='<p class="grp">Favourites</p>'+fv.map(row).join('');
+    if(rc.length)html+='<p class="grp">Recent, from any meal</p>'+rc.map(row).join('');
+    html+='<p class="grp">All foods</p>'+ok.sort(byName).map(row).join('')}
+  else{const sc=([id])=>fav.has(id)?0:rec.has(id)?1:2;html=ok.filter(([,f])=>String(f.name).toLowerCase().includes(q)).sort((a,b)=>sc(a)-sc(b)||byName(a,b)).map(row).join('')}
+  $('#flist').innerHTML=html||`<p class="note">No match. Use Quick add, or add it on the Foods tab.</p>`}
 function qprev(){const f=S.foods[S.sheet.pick],q=num($('#qv').value)||0,m=calc(f,q);$('#qprev').textContent=`${r0(m.kcal)} kcal · ${r1(m.p)}g protein · ${r1(m.f)}g fat · ${r1(m.c)}g carbs`}
+function entCalc(e,q){const f=e.foodId&&S.foods[e.foodId];if(f&&num(f.kcal)!=null&&!f.todo)return calc(f,q);const k=num(e.qty)?q/e.qty:1;return{kcal:(+e.kcal||0)*k,p:(+e.p||0)*k,f:(+e.f||0)*k,c:(+e.c||0)*k}}
+function sheetEdit(id){const e=((S.days[S.date]||{}).entries||[]).find(x=>x.id===id);if(!e)return;S.sheet={kind:'edit',id};
+  openSheet(head('Edit entry')+`<p><b>${esc(e.name)}</b></p><div class="grid"><label>Amount${e.unit?' ('+esc(e.unit)+')':''}<input id="eq" type="number" inputmode="decimal" step="any" value="${e.qty??1}"></label><label>Meal<select id="es">${SLOTS.map(x=>`<option${x===e.slot?' selected':''}>${x}</option>`).join('')}</select></label></div><div id="eprev" class="prev"></div><div class="acts"><button class="btn ghost" data-act="delent">Delete</button><button class="btn pri" data-act="saveent">Save</button></div>`);eprev()}
+function eprev(){const e=((S.days[S.date]||{}).entries||[]).find(x=>x.id===S.sheet.id);if(!e||!$('#eprev'))return;const m=entCalc(e,num($('#eq').value)||0);$('#eprev').textContent=`${r0(m.kcal)} kcal · ${r1(m.p)}g protein · ${r1(m.f)}g fat · ${r1(m.c)}g carbs`}
+function histOf(name){const n=norm(name);return Object.keys(S.workouts).sort().map(k=>{const it=(S.workouts[k].items||[]).find(x=>norm(x.name)===n&&x.kind!=='cardio');if(!it)return null;
+  const sets=(it.sets||[]).filter(x=>x.reps!=null);if(!sets.length)return null;const kg=sets.map(x=>x.kg).filter(x=>x!=null);
+  return{date:k,top:kg.length?Math.max(...kg):null,vol:sets.reduce((a,x)=>a+(x.kg||0)*(x.reps||0),0),txt:sumLift({...it,sets})}}).filter(Boolean)}
+function sheetHist(name){S.sheet={kind:'hist',name};const h=histOf(name),best=h.filter(x=>x.top!=null).reduce((a,x)=>!a||x.top>a.top?x:a,null);
+  openSheet(head(esc(name))+`<p class="note">${h.length} sessions${best?` · heaviest ${best.top}kg on ${esc(nice(best.date))}`:''}</p>
+  ${h.filter(x=>x.top!=null).length>1?`<div class="fig" style="min-height:200px"><svg id="hchart" role="img" aria-label="Heaviest weight per session"></svg></div><p class="note">Heaviest set each session (kg).</p>`:'<p class="note">Log a couple more sessions to see a chart.</p>'}
+  <table style="margin-top:10px"><thead><tr><th>Day</th><th>Sets</th></tr></thead><tbody>${h.slice().reverse().slice(0,12).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.txt)}</td></tr>`).join('')}</tbody></table>`);
+  requestAnimationFrame(()=>drawHist(h))}
+function drawHist(h){const s=$('#hchart');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const P=h.filter(x=>x.top!=null);
+  const vs=P.map(x=>x.top),lo=Math.max(0,Math.floor(Math.min(...vs)-2.5)),hi=Math.ceil(Math.max(...vs)+2.5),L=36,R=10,T=10,B=22;
+  const t0=parse(P[0].date)/1,t1=Math.max(parse(P[P.length-1].date)/1,t0+864e5),x=d=>L+(parse(d)/1-t0)/(t1-t0)*(W-L-R),y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
+  const css=getComputedStyle(document.body),ink=css.getPropertyValue('--ink'),mute=css.getPropertyValue('--mute'),line=css.getPropertyValue('--line');
+  let o='';const st=Math.max(1,Math.ceil((hi-lo)/4));for(let v=lo;v<=hi;v+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${mute}">${v}</text>`;
+  o+=`<polyline fill="none" stroke="#ff6a4d" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p=>x(p.date)+','+y(p.top)).join(' ')}"/>`+P.map(p=>`<circle cx="${x(p.date)}" cy="${y(p.top)}" r="4" fill="${ink}"/>`).join('');
+  o+=`<text x="${L}" y="${H-5}" font-size="11" fill="${mute}">${esc(nice(P[0].date))}</text><text x="${W-R}" y="${H-5}" text-anchor="end" font-size="11" fill="${mute}">${esc(nice(P[P.length-1].date))}</text>`;s.innerHTML=o}
 function sheetFood(id){const f=id?S.foods[id]:{basis:'100g'};S.sheet={kind:'food',id};
   openSheet(head(id?'Edit food':'New food')+`<label>Name<input id="fn" value="${esc(f.name||'')}" placeholder="e.g. Lidl Greek yoghurt 0%"></label>
   <div class="grid" style="margin-top:10px"><label>Values are<select id="fb"><option value="100g">per 100g</option><option value="100ml">per 100ml</option><option value="item">per item</option></select></label><label>Item name (if per item)<input id="fl" value="${esc(f.label||'')}" placeholder="slice, egg, pot"></label>
@@ -327,10 +430,21 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,ds=b.dataset;
   if(a==='view'){S.view=ds.v;closeSheet();render();scrollTo(0,0)}
   else if(a==='d'){S.date=shift(S.date,+ds.n);render()}
+  else if(a==='fold'){folded.has(ds.slot)?folded.delete(ds.slot):folded.add(ds.slot);saveFolded();render()}
+  else if(a==='jump'){if(folded.delete(ds.slot)){saveFolded();render()}const el=document.getElementById('slot-'+ds.slot);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
   else if(a==='close')closeSheet();
   else if(a==='add'){S.sheet={kind:'add',slot:ds.slot,tab:'foods',q:'',pick:null};sheetAdd()}
   else if(a==='atab'){S.sheet.tab=ds.t;S.sheet.pick=null;sheetAdd()}
   else if(a==='pick'){S.sheet.pick=ds.id;sheetAdd()}
+  else if(a==='fav'){const f=new Set(S.settings.favs||[]);f.has(ds.id)?f.delete(ds.id):f.add(ds.id);put('app','settings',{...S.settings,favs:[...f]});flist()}
+  else if(a==='edent')sheetEdit(ds.id);
+  else if(a==='saveent'){const d=dayC(),e=d.entries.find(x=>x.id===S.sheet.id),q=num($('#eq').value);if(!e)return closeSheet();if(!q||q<=0)return toast('Enter an amount');Object.assign(e,entCalc(e,q),{qty:q,slot:$('#es').value});put('days',S.date,d);toast('Updated '+e.name);closeSheet()}
+  else if(a==='delent'){const d=dayC();d.entries=d.entries.filter(x=>x.id!==S.sheet.id);put('days',S.date,d);toast('Deleted');closeSheet()}
+  else if(a==='reststart')startRest();
+  else if(a==='rest'){restEnd+=(+ds.n)*1000;if(!restIv){restIv=setInterval(tickRest,250);$('#rest').classList.remove('go')}tickRest()}
+  else if(a==='reststop'){clearInterval(restIv);restIv=null;$('#rest').hidden=true}
+  else if(a==='hist')sheetHist(ds.name);
+  else if(a==='snooze'){try{localStorage.setItem('plates-snooze',shift(today(),2))}catch(e){}render()}
   else if(a==='unpick'){S.sheet.pick=null;sheetAdd()}
   else if(a==='addfood'){const f=S.foods[S.sheet.pick],q=num($('#qv').value);if(!f||!q)return toast('Enter an amount');const m=calc(f,q);addEntries(S.sheet.slot,[{name:f.name,foodId:S.sheet.pick,qty:q,unit:unitOf(f),...m}]);toast('Added '+f.name);closeSheet()}
   else if(a==='addmeal'){const m=S.meals[ds.id];if(!m)return;addEntries(S.sheet.slot,(m.items||[]).map(x=>({...x})));toast('Added '+m.name);closeSheet()}
@@ -356,10 +470,17 @@ document.addEventListener('click',async e=>{
   else if(a==='copyx'){const t=$('#xout').textContent;try{await navigator.clipboard.writeText(t);toast('Copied')}catch(err){const r=document.createRange();r.selectNodeContents($('#xout'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected — copy it from the box')}}
   else if(a==='dlx'){saveFile('plates-export-'+today()+'.json',$('#xout').textContent);toast('Saved to Downloads')}
   else if(a==='backup'){const st={...S.settings,lastBackup:today()};saveFile('plates-backup-'+today()+'.txt',JSON.stringify({app:'Plates backup',saved:new Date().toISOString(),settings:st,foods:S.foods,meals:S.meals,days:S.days,workouts:S.workouts}));put('app','settings',st);toast('Backup saved to Downloads')}
+  else if(a==='expfoods'){const j=foodsJSON();if(!j.n)return toast('No foods to export yet');saveFile('plates-foods-'+today()+'.json',j.text);toast(`Saved ${j.n} foods to Downloads`)}
+  else if(a==='sharefoods'){const j=foodsJSON();if(!j.n)return toast('No foods to export yet');const file=new File([j.text],'plates-foods-'+today()+'.json',{type:'application/json'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Plates foods',text:`${j.n} foods for the Plates app: import with Data → Import foods from file`});else{saveFile(file.name,j.text);toast('Sharing not supported here, saved to Downloads instead')}}catch(err){if(err&&err.name!=='AbortError')toast('Couldn’t share, try Save foods file')}}
   else if(a==='import'){importFoods($('#imp').value);$('#imp').value=''}
 });
+function foodsJSON(){const arr=Object.values(S.foods).filter(f=>!f.todo&&num(f.kcal)!=null).sort((a,b)=>String(a.name).localeCompare(String(b.name)))
+  .map(f=>{const o={name:f.name,basis:f.basis||'100g',kcal:f.kcal,p:f.p||0,f:f.f||0,c:f.c||0};if(f.label)o.label=f.label;if(f.serving!=null)o.serving=f.serving;if(f.note)o.note=f.note;return o});
+  return {n:arr.length,text:JSON.stringify(arr,null,1)}}
 function importFoods(txt){let j;try{j=JSON.parse(txt)}catch(err){return toast('That isn’t a foods file')}
-  const arr=Array.isArray(j)?j:(j&&Array.isArray(j.foods)?j.foods:[]),todo=j&&Array.isArray(j.needsInfo)?j.needsInfo:[];
+  const isMap=j&&typeof j==='object'&&!Array.isArray(j)&&!j.foods&&!j.needsInfo&&Object.values(j).some(v=>v&&typeof v==='object'&&'kcal' in v);
+  const arr=Array.isArray(j)?j:isMap?Object.entries(j).map(([code,v])=>({...v,code:v.code||code})):(j&&Array.isArray(j.foods)?j.foods:[]),todo=j&&Array.isArray(j.needsInfo)?j.needsInfo:[];
   const have=new Set(),codes=new Set();Object.values(S.foods).forEach(f=>{have.add(String(f.name).toLowerCase());if(f.code)codes.add(String(f.code))});
   const fresh=f=>{const n=String(f.name||'').trim(),c=String(f.code||'');if(!n||have.has(n.toLowerCase())||(c&&codes.has(c)))return false;have.add(n.toLowerCase());if(c)codes.add(c);return true};
   let n=0,t=0;
@@ -368,15 +489,17 @@ function importFoods(txt){let j;try{j=JSON.parse(txt)}catch(err){return toast('T
   saveLocal();render();toast(n||t?`Added ${n} foods${t?`, ${t} need nutrition`:''}`:'Nothing new to add')}
 function restore(txt){let j;try{j=JSON.parse(txt)}catch(e){return toast('That isn’t a backup file')}if(!j||!['Plates backup','Fuel and Lift backup'].includes(j.app))return toast('That isn’t a Plates backup');let n=0;
   ['foods','meals','days','workouts'].forEach(c=>{const o=j[c]||{};Object.keys(o).forEach(k=>{if(o[k]&&typeof o[k]==='object'){S[c][k]=o[k];n++}})});if(j.settings&&typeof j.settings==='object')S.settings={...DEF,...j.settings};saveLocal();render();toast('Restored '+n+' items')}
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){S.sheet.q=t.value;flist()}else if(t.id==='qv')qprev()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){S.sheet.q=t.value;flist()}else if(t.id==='qv')qprev();else if(t.id==='eq')eprev()});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='wt'){const d=dayC(),v=num(t.value);if(v==null)delete d.weight;else d.weight=v;put('days',S.date,d)}
   else if(t.id==='xr')showX();
+  else if(t.id==='restlen')put('app','settings',{...S.settings,rest:+t.value});
   else if(t.id==='exs'){const o=!t.value,c=!o&&CARDIO.has(t.value);$('#exother').style.display=o?'':'none';$('#extgt').style.display=c?'none':'';if(!o&&!c){const tg=tgtOf(t.value);$('#exsets').value=tg.sets;$('#exreps').value=tg.reps}}
   else if(t.id==='rf'&&t.files[0]){t.files[0].text().then(restore);t.value=''}
   else if(t.id==='ff_in'&&t.files[0]){t.files[0].text().then(importFoods);t.value=''}
   else if(t.dataset.g){const w=woC(),it=w.items[+t.dataset.i];if(!it)return;const g=t.dataset.g;
     if(g==='tsets'||g==='treps'){const tg={...(it.target||tgtOf(it.name))};const v=Math.round(num(t.value)||0);if(g==='tsets')tg.sets=Math.max(1,Math.min(10,v||1));else tg.reps=Math.max(1,Math.min(50,v||1));it.target=tg;it.sets=it.sets||[];while(it.sets.length<tg.sets){const l=it.sets[it.sets.length-1];it.sets.push({kg:l?l.kg:null,reps:null})}put('workouts',S.date,w);saveTgt(it.name,tg);return}
+    if(g==='reps'&&num(t.value)!=null)startRest();
     if(g==='kg'||g==='reps')it.sets[+t.dataset.j][g]=num(t.value);else if(g==='mins')it.mins=num(t.value);else it.detail=t.value.slice(0,120);put('workouts',S.date,w)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)closeSheet()});
