@@ -100,11 +100,10 @@ label input,label select{margin-top:4px;color:var(--ink)}
 .tabs button{min-height:60px;border:0;background:none;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button::before{content:"";width:22px;height:4px;border-radius:4px;background:transparent}
 .tabs button.on{color:var(--ink)}.tabs button.on::before{background:var(--acc)}
-.sheet{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;background:rgb(20 10 25/.45);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;background:rgb(20 10 25/.45);z-index:9;display:flex;align-items:flex-start;justify-content:center}
 .sheet[hidden]{display:none}
-.sheet.kb{align-items:flex-start}
-.sheet.kb .panel{border-radius:0 0 22px 22px;max-height:min(calc(100% - 8px),56vh);padding-top:max(14px,env(safe-area-inset-top))}
-.panel{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 16px);overscroll-behavior:contain;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+
+.panel{background:var(--card);width:100%;max-width:640px;max-height:calc(100% - 16px);overscroll-behavior:contain;overflow:auto;border-radius:0 0 22px 22px;padding:max(14px,env(safe-area-inset-top)) 16px 20px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .ph h3{font-size:20px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:10px}
@@ -368,11 +367,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restIv)ti
 const vv=window.visualViewport;
 function fitSheet(){if(!vv||sh.hidden)return;sh.style.top=vv.offsetTop+'px';sh.style.height=vv.height+'px';const a=document.activeElement;if(a&&sh.contains(a))a.scrollIntoView({block:'nearest'})}
 if(vv){vv.addEventListener('resize',fitSheet);vv.addEventListener('scroll',fitSheet)}
-/* while typing, move the panel to the top of the screen so the keyboard can't cover it */
-const typing=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=file]),textarea,select');
-sh.addEventListener('focusin',e=>{if(typing(e.target)){sh.classList.add('kb');setTimeout(()=>e.target.scrollIntoView({block:'nearest'}),50)}});
-sh.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement)||!sh.contains(document.activeElement))sh.classList.remove('kb')},150));
-function closeSheet(){S.sheet=null;sh.hidden=true;sh.innerHTML='';sh.classList.remove('kb')}
+function closeSheet(){S.sheet=null;sh.hidden=true;sh.innerHTML=''}
 function openSheet(html){sh.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}</div>`;sh.hidden=false;fitSheet();const f=sh.querySelector('input,select,textarea');if(f&&!('ontouchstart' in window))f.focus()}
 const head=t=>`<div class="ph"><h3>${t}</h3><button class="x" data-act="close" aria-label="Close">×</button></div>`;
 function sheetAdd(){const s=S.sheet;let body='';
@@ -382,7 +377,7 @@ function sheetAdd(){const s=S.sheet;let body='';
   else if(s.tab==='meals'){const ms=Object.entries(S.meals);body=ms.length?ms.map(([id,m])=>{const t=tot(m.items||[]);return `<button class="fi" data-act="addmeal" data-id="${esc(id)}"><b>${esc(m.name)}</b><small>${r0(t.kcal)} kcal · ${r0(t.p)}g P</small></button>`}).join(''):'<p class="note">No saved meals yet.</p>'}
   else body=`<label>What was it?<input id="qn" placeholder="e.g. Latte"></label><div class="grid" style="margin-top:10px"><label>Calories<input id="qk" type="number" inputmode="decimal"></label><label>Protein g<input id="qp" type="number" inputmode="decimal"></label><label>Fat g<input id="qf" type="number" inputmode="decimal"></label><label>Carbs g<input id="qc" type="number" inputmode="decimal"></label></div><label style="margin-top:10px"><input id="qsave" type="checkbox" style="width:auto;min-height:0"> Also save to my foods (as 1 item)</label><div class="acts"><button class="btn pri" data-act="addquick">Add</button></div>`;
   openSheet(head('Add to '+esc(s.slot))+`<div class="seg"><button data-act="atab" data-t="foods" class="${s.tab==='foods'?'on':''}">Foods</button><button data-act="atab" data-t="meals" class="${s.tab==='meals'?'on':''}">Meals</button><button data-act="atab" data-t="quick" class="${s.tab==='quick'?'on':''}">Quick add</button></div>`+body);
-  if($('#flist'))flist();if($('#qprev'))qprev();
+  if($('#flist'))flist();if($('#qprev')){qprev();const q=$('#qv');q.focus({preventScroll:true});q.select()}
 }
 function recentFoods(){const m=new Map();Object.keys(S.days).sort().reverse().forEach(dk=>{(S.days[dk].entries||[]).slice().reverse().forEach(e=>{if(e.foodId&&S.foods[e.foodId]&&!m.has(e.foodId))m.set(e.foodId,{qty:e.qty,date:dk})})});return m}
 const byName=(a,b)=>String(a[1].name).localeCompare(String(b[1].name));

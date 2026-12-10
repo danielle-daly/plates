@@ -1,4 +1,4 @@
-const C='plates-v12';
+const C='plates-v13';
 const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 // Install: fetch fresh copies, never from the browser's HTTP cache
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
