@@ -170,6 +170,36 @@ pre{max-height:240px;overflow:auto;background:var(--soft);border-radius:12px;pad
 .ring b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.ring small{color:var(--mute);font-size:12px}
 .ring input{min-height:40px;padding:6px 8px}.ring em{font-style:normal;color:var(--mute);font-size:13px}
 .tag{font-style:normal;font-size:11px;font-weight:700;background:var(--soft);color:var(--mute);border-radius:6px;padding:1px 6px;margin-left:4px}
+.game svg{flex:none;margin:-4px 0}
+.petbox{position:relative;max-width:260px;margin:0 auto}
+.petsvg{display:block;width:100%;height:auto;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.yum{position:absolute;left:50%;top:40%;font-size:40px;transform:translateX(-50%);animation:yum 1.2s ease-out forwards;pointer-events:none}
+@keyframes yum{to{transform:translate(-50%,-90px) scale(1.4);opacity:0}}
+.hearts{text-align:center;margin:8px 0 0;font-size:20px;letter-spacing:2px}
+.bubble{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0 12px;text-align:center;font-weight:600}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.sitem{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sitem.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sitem b{font-size:14px;font-weight:600}
+.semo{font-size:34px;line-height:52px;height:52px}
+.sicon{width:64px;height:52px}
+.btn.sm{min-height:40px;padding:0 10px;font-size:14px;width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.pets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.pick svg{width:44px;height:46px}.pick small{font-size:11px;color:var(--mute)}
+.pick.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.seg.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg.seg4 button{padding-inline:2px}
+.chs{margin:4px 0 12px}.chs .grp small{font-weight:500}
+.chal{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.chal.done{border-color:#8fd18a;background:light-dark(#f1faef,#1f2a20)}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px}.chh .x{width:36px;height:36px}
+.chb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:6px;font-size:14px}
+.chb i{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;display:block}.chb i b{display:block;height:100%;background:var(--acc);border-radius:9px}
+.chal.done .chb i b{background:#5fb85a}
+.chf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;min-height:36px}.chf small{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
 .toast.on{opacity:1}
 </style>
@@ -259,19 +289,121 @@ function moreLine(t){if(!t.n)return'';const bits=NX.slice(1).filter(x=>t.has[x[0
 /* diamonds & streaks */
 function dayGems(dt){const d=S.days[dt]||{},es=d.entries||[],st=S.settings,t=tot(es),w=S.workouts[dt];
   return [['Logged your food',es.length>0],['Protein goal (90%+)',es.length>0&&t.p>=(num(st.p)||100)*0.9],['Calories on target (85–110%)',es.length>0&&t.kcal>=(num(st.kcal)||2000)*0.85&&t.kcal<=(num(st.kcal)||2000)*1.1],['Weighed in',num(d.weight)!=null],['Trained or moved',!!(w&&(w.items||[]).length)]]}
-function gameStats(){const td=today(),ks=new Set([...Object.keys(S.days),...Object.keys(S.workouts)].filter(k=>k<=td));let gems=0;ks.forEach(k=>{gems+=dayGems(k).filter(x=>x[1]).length});
+/* weekly challenges */
+const CHT={log:['Log my food','days'],protein:['Hit my protein goal','days'],cal:['Calories on target','days'],fibre:['Hit my fibre goal','days'],weigh:['Weigh in','days'],train:['Work out','times'],custom:['My own challenge','days']};
+const CH_REWARD=10;
+const wkStart=d=>{const x=parse(d),wd=(x.getDay()+6)%7;return shift(d,-wd)};
+function chMet(ch,dt){if(ch.type==='custom')return (ch.ticks||[]).includes(dt);const g=dayGems(dt);
+  if(ch.type==='log')return g[0][1];if(ch.type==='protein')return g[1][1];if(ch.type==='cal')return g[2][1];if(ch.type==='weigh')return g[3][1];if(ch.type==='train')return g[4][1];
+  if(ch.type==='fibre'){const es=(S.days[dt]||{}).entries||[];return es.length>0&&(tot(es).fib||0)>=(num(S.settings.fib)??30)}return false}
+function chProg(ch,ws){const td=today();let n=0;for(let i=0;i<7;i++){const d=shift(ws,i);if(d>td)break;if(chMet(ch,d))n++}return n}
+function chLabel(ch){return ch.type==='custom'?(ch.label||'My own challenge'):CHT[ch.type][0]}
+function chBonus(){const td=today(),cw=wkStart(td);let b=0;for(const ch of (S.settings.challenges||[])){let ws=ch.since||cw;let guard=0;while(ws<=cw&&guard++<200){if(chProg(ch,ws)>=ch.target)b+=CH_REWARD;ws=shift(ws,7)}}return b}
+function gameStats(){const td=today(),ks=new Set([...Object.keys(S.days),...Object.keys(S.workouts)].filter(k=>k<=td));let gems=chBonus();ks.forEach(k=>{gems+=dayGems(k).filter(x=>x[1]).length});
   const logged=k=>((S.days[k]||{}).entries||[]).length>0;let streak=0,dt=logged(td)?td:shift(td,-1);while(logged(dt)){streak++;dt=shift(dt,-1)}
   const ds=[...ks].filter(logged).sort();let best=0,run=0,prev=null;ds.forEach(k=>{run=prev&&shift(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k});
   return{gems,streak,best,todayDone:logged(td)}}
-function gameRow(){if(S.settings.game===false)return'';const g=gameStats(),dg=dayGems(S.date).filter(x=>x[1]).length;
-  return `<button class="game" data-act="game" aria-label="Streak and diamonds"><span>🔥 ${g.streak} day${g.streak===1?'':'s'}${g.streak&&!g.todayDone&&S.date===today()?' <small>log today to keep it</small>':''}</span><span>💎 ${g.gems}</span><span class="m2">${dg}/5 today</span></button>`}
-function sheetGame(){const g=gameStats(),dg=dayGems(S.date);S.sheet={kind:'game'};
-  openSheet(head('Streak and diamonds')+`<div class="gstat"><div><b>🔥 ${g.streak}</b><small>day streak</small></div><div><b>🏆 ${g.best}</b><small>best streak</small></div><div><b>💎 ${g.gems}</b><small>diamonds</small></div></div>
-  <p class="grp">${S.date===today()?'Today':esc(nice(S.date))}: ${dg.filter(x=>x[1]).length} of 5</p>${dg.map(([l,ok])=>`<div class="gi${ok?' on':''}"><span>${ok?'💎':'○'}</span>${esc(l)}</div>`).join('')}
-  <p class="note" style="margin-top:12px">Your streak counts days with any food logged. Calories earn a diamond when you're close to target, not under it, so eating enough counts too. Turn this off on the Data tab.</p>`)}
+/* pet companion */
+const PETS={cat:{label:'Black cat',name:'Lilo',fav:'fish'},bunny:{label:'Bunny',name:'Clover',fav:'carrot'},pup:{label:'Pup',name:'Biscuit',fav:'bone'},frog:{label:'Frog',name:'Pip',fav:'berry'},bear:{label:'Tiny bear',name:'Bramble',fav:'honey'}};
+const SHOP=[
+ ['snack','fish','Fish treat','🐟',3],['snack','carrot','Carrot','🥕',3],['snack','bone','Biscuit bone','🦴',3],['snack','berry','Strawberry','🍓',3],['snack','honey','Honey pot','🍯',3],['snack','cupcake','Cupcake','🧁',5],['snack','shake','Protein shake','🥤',5],
+ ['head','sweat','Gym sweatband','',15],['head','bow','Pink bow','',15],['head','beanie','Cosy beanie','',20],['head','santa','Santa hat','',20],['head','party','Party hat','',25],['head','flowers','Flower crown','',35],['head','crown','Gold crown','',60],
+ ['neck','bowtie','Bow tie','',15],['neck','bandana','Bandana','',15],['neck','bell','Bell collar','',20],['neck','scarf','Stripy scarf','',25],['neck','medal','Gold medal','',40],
+ ['bg','blush','Blush','',0],['bg','park','Sunny park','',20],['bg','room','Cosy room','',30],['bg','gym','Gym','',30],['bg','night','Starry night','',40]];
+const shopItem=id=>SHOP.find(x=>x[0]+':'+x[1]===id);
+function petState(){const p={kind:'cat',name:'Lilo',owned:['bg:blush'],worn:{head:null,neck:null,bg:'blush'},spent:0,hearts:3,lastFed:null,...(S.settings.pet||{})};p.worn={head:null,neck:null,bg:'blush',...(p.worn||{})};p.owned=p.owned||['bg:blush'];return p}
+function savePet(p){put('app','settings',{...S.settings,pet:p})}
+function petHearts(p){if(!p.lastFed)return Math.max(1,Math.min(5,p.hearts||3));const d=Math.round((parse(today())-parse(p.lastFed))/864e5);return Math.max(1,Math.min(5,(p.hearts||3)-Math.max(0,d)))}
+function petBalance(p){return gameStats().gems-(p.spent||0)}
+function petBG(k){return({
+ blush:`<rect width="200" height="200" rx="28" fill="#f6e4e1"/><circle cx="100" cy="112" r="78" fill="#fbefec"/>`,
+ park:`<rect width="200" height="200" rx="28" fill="#cfe9f7"/><circle cx="160" cy="40" r="18" fill="#ffd95a"/><path d="M0 150 Q60 128 120 146 T200 140 V172 Q200 200 172 200 H28 Q0 200 0 172Z" fill="#9fd38a"/><circle cx="30" cy="132" r="16" fill="#7cc06a"/><rect x="27" y="140" width="6" height="16" fill="#8a5a3c"/>`,
+ room:`<rect width="200" height="200" rx="28" fill="#f3d9c9"/><path d="M0 160 H200 V172 Q200 200 172 200 H28 Q0 200 0 172Z" fill="#d9b38c"/><rect x="132" y="28" width="46" height="46" rx="6" fill="#bfe1f5" stroke="#fff" stroke-width="5"/><path d="M155 28 V74 M132 51 H178" stroke="#fff" stroke-width="4"/><circle cx="40" cy="44" r="10" fill="#ff6a4d" opacity=".7"/><rect x="38" y="52" width="4" height="22" fill="#7a5a44"/>`,
+ gym:`<rect width="200" height="200" rx="28" fill="#e8e1f0"/><path d="M0 160 H200 V172 Q200 200 172 200 H28 Q0 200 0 172Z" fill="#b9a9cc"/><g fill="#3d1f4d"><rect x="22" y="40" width="40" height="6" rx="3"/><rect x="16" y="32" width="9" height="22" rx="3"/><rect x="59" y="32" width="9" height="22" rx="3"/></g><rect x="22" y="128" width="14" height="32" rx="5" fill="#4aa3e0"/><rect x="25" y="122" width="8" height="8" rx="2" fill="#3d1f4d"/>`,
+ night:`<rect width="200" height="200" rx="28" fill="#2a1f45"/><circle cx="156" cy="42" r="16" fill="#fff6c7"/><circle cx="163" cy="37" r="14" fill="#2a1f45"/><g fill="#fff6c7"><circle cx="30" cy="30" r="2"/><circle cx="70" cy="50" r="1.6"/><circle cx="120" cy="24" r="2"/><circle cx="40" cy="90" r="1.5"/><circle cx="178" cy="100" r="1.8"/><circle cx="20" cy="140" r="1.6"/></g><path d="M0 168 H200 V172 Q200 200 172 200 H28 Q0 200 0 172Z" fill="#3b2d5e"/>`})[k]||''}
+function petHead(k){return({
+ sweat:`<rect x="64" y="59" width="72" height="13" rx="6.5" fill="#ff6a4d"/><rect x="64" y="64" width="72" height="3" fill="#fff"/>`,
+ bow:`<g transform="translate(130 54) rotate(20)"><path d="M0 0 L-17 -12 L-17 12 Z M0 0 L17 -12 L17 12 Z" fill="#ff8fb1"/><circle r="5" fill="#ff5c8a"/></g>`,
+ beanie:`<path d="M57 76 Q57 34 100 34 Q143 34 143 76 Z" fill="#ff6a4d"/><path d="M70 50 V70 M85 40 V70 M100 37 V70 M115 40 V70 M130 50 V70" stroke="#e0533a" stroke-width="3"/><rect x="53" y="68" width="94" height="15" rx="7.5" fill="#e0533a"/><circle cx="100" cy="31" r="9" fill="#fff"/>`,
+ santa:`<path d="M58 74 Q60 34 100 32 Q132 32 150 58 L156 76 L142 72 Q136 52 120 48 L142 74 Z" fill="#e03a3a"/><path d="M58 74 Q60 34 100 32 Q126 32 140 50 L142 74 Z" fill="#e03a3a"/><rect x="53" y="68" width="94" height="15" rx="7.5" fill="#fff"/><circle cx="156" cy="78" r="8" fill="#fff"/>`,
+ party:`<g transform="rotate(-14 100 52)"><path d="M84 56 L100 12 L116 56 Z" fill="#7ad3f0"/><path d="M89 43 H111 M93 30 H107" stroke="#fff" stroke-width="4"/><circle cx="100" cy="11" r="6" fill="#ff6a4d"/></g>`,
+ flowers:`<path d="M60 68 Q100 40 140 68" stroke="#6aa64c" stroke-width="4" fill="none"/>`+[[62,66,'#ff8fb1'],[77,55,'#fff'],[93,49,'#c9a7f0'],[109,49,'#ff8fb1'],[125,55,'#fff'],[139,66,'#c9a7f0']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(6*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(6*Math.sin(a*Math.PI/180)).toFixed(1)}" r="4.5" fill="${c}" stroke="#e7c7d3" stroke-width=".8"/>`).join('')}<circle r="3" fill="#ffd95a"/></g>`).join(''),
+ crown:`<path d="M70 60 L73 32 L87 47 L100 26 L113 47 L127 32 L130 60 Z" fill="#f5b700" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="49" r="4" fill="#e0533a"/><circle cx="82" cy="53" r="3" fill="#4aa3e0"/><circle cx="118" cy="53" r="3" fill="#4aa3e0"/>`})[k]||''}
+function petNeck(k){return({
+ bowtie:`<path d="M100 140 L82 130 L82 150 Z M100 140 L118 130 L118 150 Z" fill="#3d1f4d"/><circle cx="100" cy="140" r="5" fill="#5a2f70"/>`,
+ bandana:`<path d="M68 132 Q100 142 132 132 L100 168 Z" fill="#4a90d9"/><g fill="#fff"><circle cx="90" cy="142" r="2"/><circle cx="108" cy="144" r="2"/><circle cx="100" cy="154" r="2"/></g>`,
+ bell:`<path d="M68 132 Q100 148 132 132" stroke="#ff6a4d" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="147" r="8" fill="#f5b700" stroke="#d99a00" stroke-width="1.5"/><path d="M100 147 V154" stroke="#a87300" stroke-width="2"/>`,
+ scarf:`<path d="M66 132 Q100 150 134 132" stroke="#3d6fd9" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M76 136 L80 146 M92 141 L93 150 M108 141 L107 150 M124 136 L120 146" stroke="#fff" stroke-width="4"/><rect x="114" y="140" width="15" height="34" rx="4" fill="#3d6fd9" transform="rotate(-12 121 140)"/><path d="M112 156 H128 M112 166 H128" stroke="#fff" stroke-width="4" transform="rotate(-12 121 140)"/>`,
+ medal:`<path d="M86 132 L100 160 L114 132" stroke="#7a5cd6" stroke-width="8" fill="none" stroke-linejoin="round"/><circle cx="100" cy="166" r="11" fill="#f5b700" stroke="#d99a00" stroke-width="2"/><path d="M100 159 L102.4 164 L108 164.6 L103.8 168.2 L105 173.6 L100 170.8 L95 173.6 L96.2 168.2 L92 164.6 L97.6 164 Z" fill="#fff6c7"/>`})[k]||''}
+function petBody(kind){const blush=`<ellipse cx="73" cy="108" rx="8" ry="5" fill="#ff8fa3" opacity=".45"/><ellipse cx="127" cy="108" rx="8" ry="5" fill="#ff8fa3" opacity=".45"/>`;
+ const eyes=(c='#2b2230')=>`<circle cx="82" cy="94" r="6.5" fill="${c}"/><circle cx="118" cy="94" r="6.5" fill="${c}"/><circle cx="84.5" cy="91.5" r="2.2" fill="#fff"/><circle cx="120.5" cy="91.5" r="2.2" fill="#fff"/>`;
+ const w=c=>`<path d="M93 109 Q96.5 113 100 109 Q103.5 113 107 109" stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ if(kind==='bunny'){const f='#f7f1ea',s='#dccfc3';return{back:`<circle cx="141" cy="174" r="11" fill="#fff" stroke="${s}" stroke-width="2"/><ellipse cx="100" cy="160" rx="40" ry="32" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="82" cy="189" rx="13" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="118" cy="189" rx="13" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+   head:`<circle cx="100" cy="92" r="46" fill="${f}" stroke="${s}" stroke-width="2"/>${eyes()}<path d="M96 103 H104 L100 107 Z" fill="#ff8fa3"/>${w('#b28d93')}${blush}`,
+   top:`<g stroke="${s}" stroke-width="2"><ellipse cx="80" cy="34" rx="11" ry="30" fill="${f}" transform="rotate(-10 80 60)"/><ellipse cx="120" cy="34" rx="11" ry="30" fill="${f}" transform="rotate(10 120 60)"/></g><ellipse cx="80" cy="36" rx="5" ry="20" fill="#ffc1cf" transform="rotate(-10 80 60)"/><ellipse cx="120" cy="36" rx="5" ry="20" fill="#ffc1cf" transform="rotate(10 120 60)"/>`,earsOver:true}}
+ if(kind==='pup'){const f='#d9a066',d='#a9743f';return{back:`<path d="M136 168 Q162 160 158 136" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="160" rx="40" ry="32" fill="${f}"/><ellipse cx="100" cy="166" rx="22" ry="20" fill="#f3dcc0"/><ellipse cx="82" cy="189" rx="13" ry="7" fill="${d}"/><ellipse cx="118" cy="189" rx="13" ry="7" fill="${d}"/>`,
+   head:`<circle cx="100" cy="92" r="46" fill="${f}"/><ellipse cx="100" cy="108" rx="20" ry="14" fill="#f3dcc0"/>${eyes()}<ellipse cx="100" cy="102" rx="6.5" ry="4.5" fill="#2b2230"/>${w('#7a4f2a')}${blush}`,
+   top:`<ellipse cx="57" cy="94" rx="13" ry="27" fill="${d}" transform="rotate(18 57 94)"/><ellipse cx="143" cy="94" rx="13" ry="27" fill="${d}" transform="rotate(-18 143 94)"/>`,earsOver:true}}
+ if(kind==='frog'){const f='#8cc56a',s='#6aa64c';return{back:`<ellipse cx="100" cy="160" rx="42" ry="32" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="100" cy="166" rx="26" ry="20" fill="#d7edb4"/><ellipse cx="80" cy="189" rx="15" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="120" cy="189" rx="15" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+   head:`<circle cx="76" cy="60" r="17" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="124" cy="60" r="17" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="100" cy="96" rx="50" ry="40" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="76" cy="60" r="11" fill="#fff"/><circle cx="124" cy="60" r="11" fill="#fff"/><circle cx="78" cy="61" r="6" fill="#2b2230"/><circle cx="122" cy="61" r="6" fill="#2b2230"/><circle cx="80" cy="58.5" r="2" fill="#fff"/><circle cx="124" cy="58.5" r="2" fill="#fff"/><path d="M76 104 Q100 122 124 104" stroke="#3f7a2c" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="102" rx="8" ry="5" fill="#ff8fa3" opacity=".45"/><ellipse cx="134" cy="102" rx="8" ry="5" fill="#ff8fa3" opacity=".45"/>`,top:'',earsOver:false}}
+ if(kind==='bear'){const f='#9c6b45',d='#7d5233',l='#e8c9a6';return{back:`<circle cx="138" cy="178" r="7" fill="${f}"/><ellipse cx="100" cy="164" rx="34" ry="27" fill="${f}"/><ellipse cx="100" cy="170" rx="18" ry="16" fill="${l}"/><ellipse cx="84" cy="189" rx="12" ry="7" fill="${d}"/><ellipse cx="116" cy="189" rx="12" ry="7" fill="${d}"/><ellipse cx="70" cy="160" rx="8" ry="12" fill="${f}" transform="rotate(25 70 160)"/><ellipse cx="130" cy="160" rx="8" ry="12" fill="${f}" transform="rotate(-25 130 160)"/>`,
+   head:`<circle cx="64" cy="56" r="16" fill="${f}"/><circle cx="136" cy="56" r="16" fill="${f}"/><circle cx="64" cy="56" r="8" fill="${l}"/><circle cx="136" cy="56" r="8" fill="${l}"/><circle cx="100" cy="94" r="44" fill="${f}"/><ellipse cx="100" cy="108" rx="19" ry="14" fill="${l}"/>${eyes()}<ellipse cx="100" cy="101" rx="7" ry="5" fill="#2b2230"/>${w('#5a3a22')}${blush}`,top:'',earsOver:false}}
+ const f='#2b2533',s='#4a4155';
+ return{back:`<path d="M136 172 Q172 168 168 136 Q166 118 152 122" stroke="${f}" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="160" rx="40" ry="32" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="82" cy="189" rx="13" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="118" cy="189" rx="13" ry="7" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+   head:`<path d="M58 72 L60 30 L92 50 Z M142 72 L140 30 L108 50 Z" fill="${f}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><path d="M64 60 L65 39 L83 51 Z M136 60 L135 39 L117 51 Z" fill="#ff9fb4" opacity=".8"/><circle cx="100" cy="92" r="46" fill="${f}" stroke="${s}" stroke-width="2"/><ellipse cx="82" cy="93" rx="8.5" ry="9.5" fill="#d9e86a"/><ellipse cx="118" cy="93" rx="8.5" ry="9.5" fill="#d9e86a"/><ellipse cx="82" cy="94" rx="3.2" ry="7.5" fill="#111"/><ellipse cx="118" cy="94" rx="3.2" ry="7.5" fill="#111"/><circle cx="85" cy="89" r="2.2" fill="#fff"/><circle cx="121" cy="89" r="2.2" fill="#fff"/><path d="M96 104 H104 L100 108.5 Z" fill="#ff9fb4"/>${w('#ffb3c4')}<g stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round"><path d="M70 104 L48 100 M70 109 L49 112 M130 104 L152 100 M130 109 L151 112"/></g><ellipse cx="72" cy="110" rx="7" ry="4" fill="#ff8fa3" opacity=".35"/><ellipse cx="128" cy="110" rx="7" ry="4" fill="#ff8fa3" opacity=".35"/>`,top:'',earsOver:false}}
+function petSVG(p,opt){opt=opt||{};const b=petBody(p.kind),w=p.worn||{};const vb=opt.mini?'38 14 124 132':'0 0 200 200';
+ const head=w.head?petHead(w.head):'';
+ const ov=w.head==='bow';
+ return `<svg viewBox="${vb}" ${opt.mini?'width="30" height="32"':'class="petsvg"'} role="img" aria-label="${esc(p.name)} the ${esc(PETS[p.kind].label.toLowerCase())}${w.head?' wearing a '+esc(shopItem('head:'+w.head)[2].toLowerCase()):''}">${opt.mini?'':petBG(w.bg||'blush')}${b.back}${w.neck?petNeck(w.neck):''}${b.head}${b.earsOver&&!ov?head+b.top:b.top+head}</svg>`}
+function petMsg(p,h){const g=gameStats(),dg=dayGems(today()).filter(x=>x[1]).length,n=esc(p.name);
+ if(dg===5)return `Perfect day, five diamonds! ${n} is doing zoomies 💎`;
+ if(dayGems(today())[1][1])return `Protein goal smashed 💪 ${n} is very proud.`;
+ if(g.streak>=7)return `${g.streak} days in a row! ${n} thinks you're on fire 🔥`;
+ if(h<=2)return `${n} wouldn't say no to a little snack…`;
+ if(!g.todayDone)return `Morning! ${n} is ready when you are.`;
+ return [`${n} is happy you're here 💕`,`${n} did a little stretch. Your turn?`,`${n} says drink some water 💧`][new Date().getDate()%3]}
+function gameRowPet(){if(S.settings.game===false)return'';const g=gameStats(),p=petState(),dg=dayGems(S.date).filter(x=>x[1]).length;
+ return `<button class="game" data-act="game" aria-label="Open ${esc(p.name)}, streak and diamonds">${petSVG(p,{mini:true})}<span>🔥 ${g.streak}${g.streak&&!g.todayDone&&S.date===today()?' <small>log today to keep it</small>':''}</span><span>💎 ${petBalance(p)}</span><span class="m2">${dg}/5 today</span></button>`}
+function sheetGame(){if(!S.sheet||S.sheet.kind!=='pet')S.sheet={kind:'pet',tab:'snack'};drawPet()}
+function drawPet(yum){const p=petState(),h=petHearts(p),bal=petBalance(p),g=gameStats(),dg=dayGems(S.date),tab=S.sheet.tab||'snack';
+ const items=SHOP.filter(x=>x[0]===tab);
+ const card=([sl,k,l,em,pr])=>{const id=sl+':'+k,own=p.owned.includes(id),worn=sl!=='snack'&&p.worn[sl]===k,fav=sl==='snack'&&PETS[p.kind].fav===k;
+   const pic=sl==='snack'?`<span class="semo">${em}</span>`:`<svg viewBox="${sl==='bg'?'0 0 200 200':sl==='head'?'40 4 120 90':'56 116 88 70'}" class="sicon" aria-hidden="true">${sl==='bg'?petBG(k):sl==='head'?petHead(k):petNeck(k)}</svg>`;
+   const btn=sl==='snack'?`<button class="btn sm${bal<pr?'':' pri'}" data-act="petfeed" data-k="${k}" ${bal<pr?'disabled':''}>Feed · 💎${pr}</button>`:own?`<button class="btn sm" data-act="petwear" data-s="${sl}" data-k="${k}">${worn?(sl==='bg'?'Using':'Take off'):(sl==='bg'?'Use':'Wear')}</button>`:`<button class="btn sm${bal<pr?'':' pri'}" data-act="petbuy" data-s="${sl}" data-k="${k}" ${bal<pr?'disabled':''}>Buy · 💎${pr}</button>`;
+   return `<div class="sitem${worn?' on':''}">${pic}<b>${esc(l)}${fav?' <em class="tag">favourite</em>':''}</b>${btn}</div>`};
+ openSheet(head(esc(p.name))+`<div class="petbox">${petSVG(p)}${yum?`<span class="yum" aria-hidden="true">${yum}</span>`:''}</div>
+  <p class="hearts" aria-label="Happiness ${h} of 5">${'❤️'.repeat(h)}${'🤍'.repeat(5-h)}</p><p class="bubble">${petMsg(p,h)}</p>
+  <div class="gstat"><div><b>💎 ${bal}</b><small>to spend</small></div><div><b>🔥 ${g.streak}</b><small>day streak</small></div><div><b>🏆 ${g.best}</b><small>best streak</small></div></div>
+  ${chCard()}
+  <div class="seg seg4" role="tablist">${[['snack','Snacks'],['head','Hats'],['neck','Neck'],['bg','Places']].map(([k,l])=>`<button data-act="pettab" data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="shop">${items.map(card).join('')}</div>
+  <details class="vit" style="margin-top:14px"><summary>${S.date===today()?'Today':esc(nice(S.date))}'s diamonds: ${dg.filter(x=>x[1]).length} of 5</summary>${dg.map(([l,ok])=>`<div class="gi${ok?' on':''}"><span>${ok?'💎':'○'}</span>${esc(l)}</div>`).join('')}<p class="note">Your streak counts days with any food logged. Calories earn a diamond when you're close to target, not under it, so eating enough counts too.</p></details>
+  <details class="vit"><summary>Change pet or name</summary><div class="pets">${Object.entries(PETS).map(([k,v])=>`<button class="pick${p.kind===k?' on':''}" data-act="petkind" data-k="${k}">${petSVG({...p,kind:k,worn:{}},{mini:true})}<small>${esc(v.label)}</small></button>`).join('')}</div><label style="margin-top:10px">Name<input id="petname" value="${esc(p.name)}" maxlength="20"></label></details>
+  <p class="note" style="margin-top:10px">Diamonds come from logging, protein, calories on target, weigh-ins and workouts. Turn all this off on the Data tab.</p>`)}
+function chCard(){const cs=S.settings.challenges||[],ws=wkStart(today()),td=today(),add=S.sheet.chAdd;
+  const rows=cs.map((ch,i)=>{const n=chProg(ch,ws),done=n>=ch.target,unit=CHT[ch.type][1];
+    return `<div class="chal${done?' done':''}"><div class="chh"><b>${esc(chLabel(ch))}</b><button class="x" data-act="petchdel" data-i="${i}" aria-label="Remove challenge">×</button></div>
+    <div class="chb"><i><b style="width:${Math.min(100,n/ch.target*100)}%"></b></i><span>${Math.min(n,ch.target)}/${ch.target} ${unit}</span></div>
+    <div class="chf"><small>${done?'Done! 💎'+CH_REWARD+' earned':'💎'+CH_REWARD+' when complete'}</small>${ch.type==='custom'?`<button class="btn sm" data-act="petchtick" data-i="${i}" style="width:auto">${(ch.ticks||[]).includes(td)?'✓ Done today':'Tick today'}</button>`:''}</div></div>`}).join('');
+  const form=add?`<div class="card" style="margin:8px 0 0;padding:10px 12px"><div class="grid"><label>Challenge<select id="cht">${Object.entries(CHT).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')}</select></label><label>How many this week<input id="chn" type="number" inputmode="numeric" min="1" max="7" value="4"></label></div><label id="chcl" style="margin-top:8px;display:none">Name it<input id="chc" maxlength="40" placeholder="e.g. Drink 2L of water"></label><div class="acts"><button class="btn ghost" data-act="petchcancel">Cancel</button><button class="btn pri" data-act="petchadd">Add challenge</button></div></div>`:(cs.length<5?`<div class="acts"><button class="btn ghost" data-act="petchnew">+ Add a weekly challenge</button></div>`:'');
+  return `<section class="chs"><p class="grp">This week's challenges <small>(Mon to Sun)</small></p>${rows||(!add?'<p class="note">Set your own goals for the week, like working out 3 times or hitting protein 5 days. Each one you complete earns 💎'+CH_REWARD+'.</p>':'')}${form}</section>`}
+function petAct(a,ds){
+ if(a==='petchnew'){S.sheet.chAdd=true;drawPet();return}
+ if(a==='petchcancel'){S.sheet.chAdd=false;drawPet();return}
+ if(a==='petchadd'){const type=$('#cht').value,n=Math.max(1,Math.min(7,Math.round(num($('#chn').value)||1))),lab=($('#chc')?.value||'').trim();if(type==='custom'&&!lab)return toast('Give your challenge a name');
+   const cs=[...(S.settings.challenges||[]),{id:uid(),type,target:n,label:type==='custom'?lab.slice(0,40):'',since:wkStart(today()),ticks:[]}];S.sheet.chAdd=false;put('app','settings',{...S.settings,challenges:cs});toast('Challenge added');drawPet();return}
+ if(a==='petchdel'){const cs=[...(S.settings.challenges||[])];cs.splice(+ds.i,1);put('app','settings',{...S.settings,challenges:cs});drawPet();return}
+ if(a==='petchtick'){const cs=clone(S.settings.challenges||[]),ch=cs[+ds.i];if(!ch)return;const td=today();ch.ticks=ch.ticks||[];ch.ticks=ch.ticks.includes(td)?ch.ticks.filter(x=>x!==td):[...ch.ticks,td];const ws=wkStart(td);ch.ticks=ch.ticks.filter(x=>x>=shift(ws,-56));put('app','settings',{...S.settings,challenges:cs});if(chProg(ch,ws)===ch.target&&ch.ticks.includes(td))toast('Challenge complete! 💎'+CH_REWARD);drawPet();return}
+const p=petState(),bal=petBalance(p);
+ if(a==='pettab'){S.sheet.tab=ds.t;drawPet();return}
+ if(a==='petbuy'){const it=shopItem(ds.s+':'+ds.k);if(!it||bal<it[4])return toast('Not enough diamonds yet');p.owned=[...new Set([...p.owned,ds.s+':'+ds.k])];p.spent=(p.spent||0)+it[4];p.worn[ds.s]=ds.k;savePet(p);toast(`${p.name} loves the ${it[2].toLowerCase()}!`);drawPet('✨');return}
+ if(a==='petwear'){p.worn[ds.s]=ds.s==='bg'?ds.k:(p.worn[ds.s]===ds.k?null:ds.k);savePet(p);drawPet();return}
+ if(a==='petfeed'){const it=shopItem('snack:'+ds.k);if(!it||bal<it[4])return toast('Not enough diamonds yet');const fav=PETS[p.kind].fav===ds.k,h=petHearts(p);p.hearts=Math.min(5,h+(fav?2:1));p.lastFed=today();p.spent=(p.spent||0)+it[4];savePet(p);toast(fav?`${p.name}'s favourite! ${it[3]}💕`:`Nom nom ${it[3]}`);drawPet(it[3]);return}
+ if(a==='petkind'){const old=PETS[p.kind].name;p.kind=ds.k;if(p.name===old)p.name=PETS[ds.k].name;savePet(p);drawPet();return}}
+
 function vToday(){
   const d=S.days[S.date]||{},es=d.entries||[],t=tot(es),st=S.settings,left=r0(st.kcal-t.kcal);
-  return `<section class="top ${left<0?'over':''}">${dnav()}${gameRow()}
+  return `<section class="top ${left<0?'over':''}">${dnav()}${gameRowPet()}
   <div class="gauge"><div><span class="big">${Math.abs(left)}</span><span>${left>=0?'kcal left':'kcal over'}</span></div><div class="sub">${r0(t.kcal)} eaten of ${r0(st.kcal)}</div></div>
   ${bar('Protein',t.p,st.p,'pro')}${bar('Fat',t.f,st.f)}${bar('Carbs',t.c,st.c)}${bar('Fibre',t.fib||0,num(st.fib)??30,'fib')}${moreLine(t)}
   <nav class="jump" aria-label="Jump to meal">${SLOTS.map(sl=>{const k=r0(tot(es.filter(e=>e.slot===sl)).kcal);return `<button data-act="jump" data-slot="${sl}">${sl}<small>${k?k+' kcal':'–'}</small></button>`}).join('')}</nav></section>
@@ -383,7 +515,7 @@ function vData(){const st=S.settings;
   <section class="card"><h2 style="font-size:19px">Daily targets</h2>
   <div class="grid" style="margin-top:10px"><label>Calories<input id="tk" type="number" inputmode="numeric" value="${r0(st.kcal)}"></label><label>Protein (g)<input id="tp" type="number" inputmode="numeric" value="${r0(st.p)}"></label><label>Fat (g)<input id="tf" type="number" inputmode="numeric" value="${r0(st.f)}"></label><label>Carbs (g)<input id="tc" type="number" inputmode="numeric" value="${r0(st.c)}"></label><label>Fibre (g)<input id="tfib" type="number" inputmode="numeric" value="${r0(num(st.fib)??30)}"></label><label>Start weight (kg)<input id="ts" type="number" step="0.1" inputmode="decimal" value="${num(st.start)!=null?r1(st.start):''}"></label><label>Goal weight (kg)<input id="tg" type="number" step="0.1" inputmode="decimal" value="${num(st.goal)!=null?r1(st.goal):''}"></label></div>
   <div class="acts"><button class="btn pri" data-act="savetargets">Save targets</button></div></section>
-  <section class="card"><h2 style="font-size:19px">Streak and diamonds</h2><label class="tog"><input id="game" type="checkbox" ${st.game===false?'':'checked'}> Show my streak and diamonds on the Today tab</label></section>
+  <section class="card"><h2 style="font-size:19px">Streak and diamonds</h2><label class="tog"><input id="game" type="checkbox" ${st.game===false?'':'checked'}> Show my streak, diamonds and pet on the Today tab</label></section>
   <section class="card"><h2 style="font-size:19px">Export for Claude</h2>
   <p class="note">A summary of your food, weight and workouts to share with Claude or anyone helping you.</p>
   <div class="grid" style="margin-top:10px"><label>Range<select id="xr"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="31">Last 31 days</option></select></label></div>
@@ -596,6 +728,7 @@ document.addEventListener('click',async e=>{
     put('foods',id,{name:n.slice(0,80),...v,note:`Recipe, makes ${r1(rec.portions)} portions`+(rec.weight?` (${r0(rec.weight)}g cooked)`:''),code:'',recipe:rec});toast('Saved '+n);closeSheet()}
   else if(a==='delrecipe'){del('foods',S.sheet.id);toast('Recipe deleted');closeSheet()}
   else if(a==='game')sheetGame();
+  else if(a.startsWith('pet'))petAct(a,ds);
   else if(a==='delfood'){del('foods',S.sheet.id);toast('Food deleted');closeSheet()}
   else if(a==='tpl'){const w=woC();TPL[ds.t].forEach(n=>{if(!w.items.some(x=>x.name===n))w.items.push(newItem(n))});put('workouts',S.date,w)}
   else if(a==='addex'){const sel=$('#exs').value,n=(sel||$('#exn').value).trim();if(!n)return toast('Type an exercise name');
@@ -642,6 +775,7 @@ function restore(txt){let j;try{j=JSON.parse(txt)}catch(e){return toast('That is
   ['foods','meals','days','workouts'].forEach(c=>{const o=j[c]||{};Object.keys(o).forEach(k=>{if(o[k]&&typeof o[k]==='object'){S[c][k]=o[k];n++}})});if(j.settings&&typeof j.settings==='object')S.settings={...DEF,...j.settings};saveLocal();render();toast('Restored '+n+' items')}
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='lq'){S.libq=t.value;render();return}
+  if(t.id==='petname'){const p=petState();p.name=t.value.trim().slice(0,20)||PETS[p.kind].name;S.settings.pet=p;clearTimeout(window._pn);window._pn=setTimeout(()=>savePet(petState()),500);const h=sh.querySelector('.ph h3');if(h)h.textContent=p.name;return}
   if(t.id==='mq'){S.sheet.mq=t.value;mlist();return}
   if(S.sheet&&S.sheet.kind==='recipe'){const r=S.sheet.r;
     if(t.id==='rn')r.name=t.value;else if(t.id==='rq'){S.sheet.q=t.value;rres()}else if(t.id==='rp')r.portions=num(t.value);else if(t.id==='rw')r.weight=num(t.value);
@@ -651,6 +785,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='wt'){const d=dayC(),v=num(t.value);if(v==null)delete d.weight;else d.weight=v;put('days',S.date,d)}
   else if(t.id==='xr')showX();
+  else if(t.id==='cht'){const c=$('#chcl');if(c)c.style.display=t.value==='custom'?'':'none'}
   else if(t.id==='game')put('app','settings',{...S.settings,game:t.checked});
   else if(t.id==='restlen')put('app','settings',{...S.settings,rest:+t.value});
   else if(t.id==='exs'){const o=!t.value,c=!o&&CARDIO.has(t.value);$('#exother').style.display=o?'':'none';$('#extgt').style.display=c?'none':'';if(!o&&!c){const tg=tgtOf(t.value);$('#exsets').value=tg.sets;$('#exreps').value=tg.reps}}
